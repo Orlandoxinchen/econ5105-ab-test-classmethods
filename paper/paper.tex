@@ -1,0 +1,225 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs,graphicx,amsmath,caption,float,setspace,enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{natbib}
+\captionsetup{font=small,labelfont=bf}
+\setstretch{1.15}
+\setlength{\emergencystretch}{3em}
+\pagestyle{fancy}\fancyhf{}
+\lhead{Xinchen Leng}\rhead{ECON 5105 Final Project}\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\input{../results/numbers.tex}
+
+\title{Does Advertising Raise Conversion?\\ \large Evidence from a Randomized Ad-versus-PSA Experiment}
+\author{Xinchen Leng\\ ECON 5105: Mathematics and Statistics for Economists, Fall 2026}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent Using \numN{} users from a marketing A/B experiment comparing a product advertisement with a public service announcement (PSA), I estimate the effect of assignment on purchase probability. Conversion is \numPAd\% in the ad arm and \numPPsa\% in the PSA arm: an absolute lift of \numDiff{} percentage points (95\% CI [\numCiLo, \numCiHi]) and a relative lift of \numLift\%. The two-proportion $z$-test rejects equality ($z=\numZ$, $p=$ \numPZ), and in \numSimN{} simulated experiments under $H_0$ no $|z|$ came close to the observed value. OLS with day and hour fixed effects and HC1 standard errors, and a sample that drops heavy-exposure users, give the same estimate. Under valid user-level randomization and no interference, net incremental purchases are about \numAttribShare\% of ad-arm purchases. Break-even requires contribution profit per conversion to exceed roughly \numBreakEven{} times incremental cost per user relative to PSA. Day-of-week differences are exploratory because exposure timing is post-assignment.
+\end{abstract}
+
+\section{Question and hypothesis}
+
+Firms run advertising campaigns because they believe ads change behavior, but observational comparisons confound the effect with targeting. A randomized holdout addresses this problem \citep{kohavi2020}. Under valid user-level randomization and no interference, differences in purchase rates identify the effect of assignment to the advertisement rather than the PSA. The estimand is the average treatment effect on conversion probability,
+\begin{equation}
+\Delta = \Pr(Y=1 \mid \text{ad}) - \Pr(Y=1 \mid \text{PSA}) = p_{ad} - p_{psa},
+\end{equation}
+where $Y=1$ if the user bought the product. The primary hypothesis is
+\[
+H_0:\; p_{ad} = p_{psa} \qquad \text{vs.} \qquad H_1:\; p_{ad} \neq p_{psa},
+\]
+tested two-sided at $\alpha = 0.05$. I use the two-sided test because an ad could in principle lower purchases (for example by annoying users), and I want to be able to detect that too; the one-tailed version gives the same decision (Section~\ref{sec:primary}). I also report the relative lift $\Delta/p_{psa}$, which is how marketing teams usually discuss campaign effects, and translate the estimate into incremental purchases. All other analyses are secondary.
+
+\section{Data}
+
+The data are the \emph{Marketing A/B Testing} dataset published on Kaggle by \citet{vazquez}. Each row is one user. Variables are assigned group (\texttt{ad} or \texttt{psa}), purchase indicator (\texttt{converted}), \texttt{total ads}, and the day and hour of peak exposure. There are \numN{} users, no duplicated IDs and no missing values; no observations are dropped. Table~\ref{tab:desc} summarizes the sample. The realized allocation is unequal: \numShareAd\% ad and \numSharePsa\% PSA (\numNPsa{} users). The intended split is undocumented, so a formal sample-ratio-mismatch test is not possible. Section~\ref{sec:balance} examines observed exposure distributions instead.
+
+\begin{table}[H]\centering
+\caption{Descriptive statistics by experimental arm}\label{tab:desc}
+\input{../results/tables/tab1_descriptives.tex}
+\par\smallskip\parbox{0.8\linewidth}{\footnotesize\emph{Notes:} One observation per user. ``Total ads seen'' counts every impression the user received during the campaign (ads in the treatment arm, PSAs in the control arm).}
+\end{table}
+
+\paragraph{What the covariates are.} The three non-outcome variables all describe \emph{exposure during the campaign}. They are not pre-treatment characteristics like age or past purchases. This matters twice below: they are imperfect balance checks, and controlling for them can introduce bias rather than remove it.
+
+\section{Methodology}
+
+All methods are the ones used in the course homework; the software is Python with numpy, pandas, scipy.stats and statsmodels.
+
+\subsection{Primary test: two-sample test of proportions}
+Each user's outcome is Bernoulli, and the two arms are independent random samples, so the natural estimator is the difference in sample proportions $\hat\Delta = \hat p_{ad} - \hat p_{psa}$. Under $H_0$ both arms share one conversion rate, which is estimated by the pooled proportion, and the test statistic is
+\begin{equation}
+\hat p = \frac{x_{ad}+x_{psa}}{n_{ad}+n_{psa}}, \qquad
+SE_0 = \sqrt{\hat p(1-\hat p)\left(\frac{1}{n_{ad}} + \frac{1}{n_{psa}}\right)}, \qquad
+z = \frac{\hat p_{ad} - \hat p_{psa}}{SE_0} \;\overset{H_0}{\sim}\; N(0,1).
+\end{equation}
+I reject $H_0$ if $|z| > z_{0.025} = 1.96$. For a $2\times2$ table, Pearson's $\chi^2$ test (without continuity correction) is the same test: $\chi^2 = z^2$. The normal approximation needs enough expected successes and failures in each cell; the smallest expected cell count here is \numMinExp, far above the usual threshold.
+
+The confidence interval does not assume $H_0$, so it uses the unpooled standard error:
+\begin{equation}
+SE(\hat\Delta)=\sqrt{\frac{\hat p_{ad}(1-\hat p_{ad})}{n_{ad}} + \frac{\hat p_{psa}(1-\hat p_{psa})}{n_{psa}}}, \qquad
+\hat\Delta \pm 1.96\, SE(\hat\Delta).
+\end{equation}
+
+\paragraph{Simulation check.} As in the homework simulations, I also check the test by Monte Carlo, with \texttt{np.random.seed(42)}. I simulate \numSimN{} experiments \emph{under $H_0$}: both arms keep their real sizes and every user converts with the pooled probability $\hat p$. For each simulated experiment I compute the same $z$. This shows (i) whether the test rejects a true null about 5\% of the time, and (ii) how often chance alone produces a $|z|$ as large as the one observed.
+
+\subsection{Power and sample size}
+Two formulas from the course are used. For equal groups, the sample size per group needed to detect a lift from $p_0$ to $p_1$ is
+\begin{equation}\label{eq:n}
+n = \frac{(z_{\alpha/2} + z_\beta)^2\,\big[p_0(1-p_0) + p_1(1-p_1)\big]}{(p_1-p_0)^2},
+\end{equation}
+with $z_{0.025} = 1.96$ and $z_{0.20} = 0.84$ for 80\% power. For the realized unequal design, power against a true lift $\Delta$ depends on the standardized distance $\delta = \Delta / SE(\hat\Delta)$:
+\begin{equation}\label{eq:power}
+\text{power}(\Delta) \approx 1 - \Phi\big(1.96 - \delta\big).
+\end{equation}
+The minimum detectable effect (MDE) is the $\Delta$ that gives power 0.80, i.e.\ $\delta = 1.96 + 0.84 = 2.80$. Because $SE(\hat\Delta)$ itself depends on $p_1 = p_0+\Delta$, I solve $\Delta = 2.80\cdot SE(\hat\Delta)$ by iteration. I check the closed form with simulated power at four true lifts, and compare the realized 96/4 split with a 50/50 split of the same total sample.
+
+\subsection{Robustness: OLS}
+Randomization means covariates are not needed for unbiasedness, but they can absorb noise or reveal problems. I estimate the linear probability model by OLS,
+\begin{equation}
+Y_i = \beta_0 + \beta_1\,\text{Ad}_i + \gamma_{d(i)} + \delta_{h(i)} + u_i,
+\end{equation}
+with day-of-week dummies $\gamma_d$ and hour-of-day dummies $\delta_h$. With no controls, $\hat\beta_1$ equals $\hat p_{ad} - \hat p_{psa}$ exactly, so the regression and the two-proportion test describe the same comparison. I use heteroskedasticity-robust (HC1) standard errors. HC1 is needed because a binary outcome's variance $p(1-p)$ differs across groups by construction. As an alternative sample, I re-estimate after dropping the top 1\% of users by total ads.
+
+\subsection{Heterogeneity and multiple testing}
+I repeat the two-proportion $z$-test separately for 7 day-of-week groups and 4 time-of-day blocks, 11 tests in all. With 11 tests at $\alpha=0.05$ some ``significant'' subgroups would appear by chance alone. To keep the probability of \emph{any} false rejection within each family at 5\%, I use the Bonferroni correction: each day test uses $\alpha/7 = \numAlphaDay$ and each block test $\alpha/4 = \numAlphaBlk$. Equivalently, the Bonferroni-adjusted $p$-value is $\min(1, m\,p)$, and the matching simultaneous intervals use critical values \numZbDay{} (days) and \numZbBlk{} (blocks) instead of 1.96.
+
+\section{Results}
+
+\subsection{Balance}\label{sec:balance}
+The arms are well matched on exposure intensity. Mean total ads are \numAdsMeanAd{} (ad) and \numAdsMeanPsa{} (PSA). Because the arm sizes are very different, I use Welch's $t$-test, which does not pool the variances: $t = \numBalAdsT$ with $df \approx$ \numBalAdsDf{} (Welch--Satterthwaite), $p = \numBalAdsP$. There is no evidence of a difference in mean exposure.
+
+Exposure \emph{timing} differs more clearly. The day on which users saw the most ads is not independent of arm ($\chi^2(\numBalDayDf)=\numBalDayChi$, $p=$ \numBalDayP), and neither is the peak hour ($\chi^2(\numBalHourDf)=\numBalHourChi$, $p=$ \numBalHourP). With half a million users even small differences are significant, so the size matters more than the $p$-value. The largest gap in any day share is \numBalDayMaxGap{} percentage points (\numBalDayMaxGapDay: \numShareMaxDayAd\% of the ad arm vs.\ \numShareMaxDayPsa\% of the PSA arm; Figure~\ref{fig:balance}). Because these variables are recorded \emph{after} assignment, the difference may reflect how the ad server scheduled ads versus PSAs rather than a failure of randomization. Either way, Section~\ref{sec:robust} shows that adjusting for timing does not move the estimate.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{../figures/fig3_balance_day.pdf}
+\caption{Distribution of the day of peak exposure, by arm. Shares are within-arm percentages.}\label{fig:balance}
+\end{figure}
+
+\subsection{Primary estimate}\label{sec:primary}
+Of \numNAd{} ad users, \numXAd{} converted; of \numNPsa{} PSA users, \numXPsa{} converted. Step by step:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item Sample proportions:
+\[\hat p_{ad} = \frac{14{,}423}{564{,}577} = \numPAdDec, \qquad \hat p_{psa} = \frac{420}{23{,}524} = \numPPsaDec, \qquad \hat\Delta = \numDiffDec.\]
+\item Pooled proportion under $H_0$:
+\[\hat p = \frac{14{,}423 + 420}{564{,}577 + 23{,}524} = \frac{\text{\numXTot}}{\text{\numNTot}} = \numPBarDec.\]
+\item Pooled standard error:
+\[SE_0 = \sqrt{\numPBarDec\,(1-\numPBarDec)\left(\tfrac{1}{564{,}577} + \tfrac{1}{23{,}524}\right)} = \sqrt{\numPBarDec \times 0.97476 \times \numInvNSum} = \numSePoolDec.\]
+\item Test statistic and $p$-value:
+\[z = \frac{\numDiffDec}{\numSePoolDec} = \numZ, \qquad p = 2\,[1-\Phi(\numZ)] = \text{\numPZ}.\]
+\end{enumerate}
+Since $z = \numZ > 1.96$, I reject $H_0$ at $\alpha=0.05$. The $\chi^2$ test gives $\chi^2(1) = \numChiSq = \numZ^2$, the same test. The one-tailed test ($H_1: p_{ad} > p_{psa}$, critical value 1.645) gives $p=$ \numPZOne{} and the same decision.
+
+For the interval, the unpooled standard error is
+\begin{align*}
+SE(\hat\Delta) &= \sqrt{\numVarAdDec + \numVarPsaDec} = \numSeDiffDec,\\
+95\%\text{ CI} &= \numDiffDec \pm 1.96(\numSeDiffDec) = [\numCiLoDec,\ \numCiHiDec].
+\end{align*}
+The absolute lift is \numDiff{} percentage points (95\% CI [\numCiLo, \numCiHi]), and the relative lift is $\numDiffDec/\numPPsaDec = \numLift\%$. Table~\ref{tab:primary} collects these numbers.
+
+\begin{table}[H]\centering
+\caption{Primary analysis: conversion rates, lift and the two-proportion $z$-test}\label{tab:primary}
+\input{../results/tables/tab2_primary.tex}
+\par\smallskip\parbox{0.85\linewidth}{\footnotesize\emph{Notes:} pp = percentage points. CIs are $\hat p \pm 1.96\,SE$. The test uses the pooled SE (valid under $H_0$); the CI uses the unpooled SE.}
+\end{table}
+
+\paragraph{Simulation.} When $H_0$ is true, the simulated test rejected in \numSimTypeOne{} of the \numSimN{} experiments, against a nominal 0.05; the Monte Carlo standard error is $\sqrt{0.05(0.95)/10{,}000} = \numSimMcse$, so the gap is within ordinary simulation noise. None of the \numSimN{} simulated $|z|$ values reached the observed \numZ; the largest was \numSimMaxZ{} (Figure~\ref{fig:primary}b). The simulated $p$-value is therefore below $1/10{,}000$; counting the observed experiment itself, $(\numSimExtreme+1)/(10{,}000+1) = \numSimP$. Chance alone does not plausibly produce a difference this large.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figures/fig1_primary.pdf}
+\caption{(a) Conversion rate by arm with 95\% confidence intervals. (b) Distribution of $z$ in \numSimN{} experiments simulated under $H_0$ (gray), with the $N(0,1)$ density; dotted lines are $\pm1.96$ and the solid line is the observed $z$.}\label{fig:primary}
+\end{figure}
+
+\subsection{Statistical power}
+The experiment was well powered for the effect it found but not efficient. With the realized split, the MDE at 80\% power is \numMDE{} pp, a \numMDERel\% relative lift (Figure~\ref{fig:power}). The observed effect is about three times the MDE: its standardized distance is $\delta = \numDeltaObs$, so power against it is $1-\Phi(1.96-\numDeltaObs)$, above 99.9\%.
+
+Equation~\eqref{eq:n} shows how many users a balanced experiment would have needed for the effect that was found ($p_0 = \numPPsaDec$, $p_1 = \numPAdDec$):
+\begin{align*}
+n &= \frac{(1.96+0.84)^2\,[\numPPsaDec(0.98215) + \numPAdDec(0.97445)]}{(\numDiffDec)^2}\\
+  &= \frac{\numZSumSq \times \numVarTerm}{(\numDiffDec)^2} = \text{\numNReqEqRaw} \quad\text{(computed from unrounded inputs)},
+\end{align*}
+so about \numNReqEq{} users per arm, roughly 11{,}000 in total, compared with the \numN{} actually used.
+
+The unequal split is costly. With the same total sample, a 50/50 design would have cut the variance of $\hat\Delta$ by a factor of \numVarRatio{} and lowered the MDE to \numMDEEq{} pp. A firm may still prefer a small holdout because every PSA impression is forgone ad revenue; the right split trades statistical precision against the opportunity cost of the control group.
+
+The simulated power is a little below the closed form (Figure~\ref{fig:power}): \numSimPowB{} vs.\ \numThPowB{} at a 0.20 pp lift, and \numSimPowC{} vs.\ \numThPowC{} at the MDE. The reason is that the test divides by the pooled $SE_0$, which with 96\% of users in the ad arm is driven by the higher ad conversion rate and so is slightly larger than the unpooled SE used in Equation~\eqref{eq:power}. The closed form is therefore a mild overstatement; the true MDE of this test is a little above \numMDE{} pp. The conclusion is unchanged, because the observed lift is far beyond either value.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{../figures/fig5_power.pdf}
+\caption{Power of a two-sided 5\% test against the true lift, for the realized allocation and for a 50/50 split of the same total sample. Curves are the closed form $1-\Phi(1.96-\delta)$; markers are simulated power (\numSimN{} experiments each). Baseline is the PSA conversion rate.}\label{fig:power}
+\end{figure}
+
+\subsection{Economic significance}
+A lift of under one percentage point is large relative to the base rate. Per 100{,}000 users, estimated net incremental purchases are $100{,}000 \times \numDiffDec = \numIncrPerHundredK$ (95\% CI \numIncrPerHundredKLo--\numIncrPerHundredKHi). In the ad arm this corresponds to about $\numDiffDec \times 564{,}577 = \text{\numIncrConv}$ purchases (CI \numIncrConvLo--\numIncrConvHi), or \numAttribShare\% of its \numXAd{} observed conversions (CI \numAttribLo--\numAttribHi\%). This is a net aggregate contrast, not identification of individual purchasers who were persuaded. Attributing all ad-arm purchases to advertising overstates net impact by about threefold.
+
+Let $c$ be incremental cost per user relative to PSA and $m$ contribution profit per incremental conversion. The campaign pays when $\Delta \cdot m > c$, or $m/c > 1/\Delta \approx \numBreakEven$ for positive $c$. At the lower confidence limit the threshold is $1/\numCiLoDec \approx \numBreakEvenCons$.
+
+\subsection{Robustness}\label{sec:robust}
+Table~\ref{tab:lpm} reports the OLS estimates. Column (1) reproduces the difference in proportions exactly (\numLpmA{} pp), and its HC1 standard error (\numLpmASe) matches the unpooled SE used for the CI. Adding day and hour fixed effects leaves the coefficient at \numLpmB--\numLpmC{} pp, within 0.01 pp of the unadjusted estimate, and the standard error does not change, which is what randomization predicts. The timing imbalance in Section~\ref{sec:balance} therefore does not drive the result. Dropping the top 1\% of users by total ads (\numTrimDropped{} users with more than \numTrimCut{} impressions) gives \numTrimB{} pp (95\% CI [\numTrimLo, \numTrimHi]), again close to the primary estimate.
+
+Column (4) is the exception: controlling for $\log(\text{total ads})$ shrinks the estimate to \numLpmD{} pp. I do not treat this as the better estimate. The number of impressions a user receives is determined during the campaign and is correlated with engagement, so it can be a \emph{mediator or collider} (``bad control''; \citealp{angrist2009}). Conditioning on it compares ad and PSA users who were equally exposed, which is not the same population contrast that randomization protects. It is reported to show the sensitivity, not as a preferred specification.
+
+\begin{table}[H]\centering
+\caption{Linear probability models estimated by OLS (dependent variable: converted $\times$ 100)}\label{tab:lpm}
+\input{../results/tables/tab3_lpm.tex}
+\par\smallskip\parbox{0.8\linewidth}{\footnotesize\emph{Notes:} Coefficients and HC1 standard errors (in parentheses) are in percentage points. Column (4) conditions on a post-treatment variable and is shown only as a sensitivity check.}
+\end{table}
+
+\subsection{Heterogeneity (exploratory)}
+Figure~\ref{fig:het} and Table~\ref{tab:het} show positive estimates in all 11 subgroups. Day-level lifts range from \numHetDayMin{} pp (\numHetDayMinDay) to \numHetDayMax{} pp (\numHetDayMaxDay). Without correction, \numHetDaySigRaw{} of the 7 day tests have $p<0.05$; after the Bonferroni correction \numHetDaySigBonf{} remain (Monday, Tuesday and Wednesday), while Friday and Saturday fall just short and Thursday and Sunday are far from significant. All 4 time-of-day blocks remain significant after correction, with similar lifts of 0.7--1.2 pp. The day pattern is suggestive, but the subgroup intervals overlap heavily (Figure~\ref{fig:het}), so I do not claim that the effect truly differs by day.
+
+Peak exposure is post-assignment, so these are exploratory contrasts, not causal scheduling effects. The night block needs care: it has \numNightNPsa{} PSA users and only \numNightXPsa{} conversion, against \numNightXAd{} conversions among \numNightNAd{} ad users. Under $H_0$ about \numNightExp{} PSA conversions would be expected, so the normal approximation is weaker here. I therefore checked this test by simulation as well: in \numSimN{} night-block experiments simulated under $H_0$, \numNightSimExtreme{} gave $|z| \ge \numNightZ$ (simulated $p = \numNightSimP$), close to the normal-approximation $p = \numNightP$. The day pattern merits a randomized follow-up. Figure~\ref{fig:hour} shows higher ad conversion in \numHoursAdAbove{} of 24 hours.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.8\linewidth]{../figures/fig4_heterogeneity.pdf}
+\caption{Lift by subgroup. Thick bars are 95\% CIs; thin bars are Bonferroni-corrected CIs within each family (7 days, 4 blocks). The dotted line is the overall estimate.}\label{fig:het}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Lift by subgroup with Bonferroni adjustment}\label{tab:het}
+\input{../results/tables/tab5_heterogeneity.tex}
+\par\smallskip\parbox{0.9\linewidth}{\footnotesize\emph{Notes:} Subgroups defined by the day / hour of the user's peak exposure. $z$ is the two-proportion statistic within the subgroup; $p_{Bonf} = \min(1,\,m\,p)$ with $m=7$ for days and $m=4$ for time blocks.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{../figures/fig2_hour.pdf}
+\caption{Conversion rate by hour of peak exposure. The PSA arm has fewer than 300 users in each of hours 0--7, so its rate there is very noisy.}\label{fig:hour}
+\end{figure}
+
+\paragraph{Exposure intensity (descriptive).} Conversion rises with impressions in \emph{both} arms (Figure~\ref{fig:dose}): from below 0.3\% at 1--5 impressions (ad \numDoseAdOne\%, PSA \numDosePsaOne\%) to \numDosePsaSix\% (PSA) and \numDoseAdSix\% (ad) at 101--200. The PSA gradient suggests selection or engagement may contribute substantially; its magnitude cannot be identified here. The gap opens in the 21--200 range, but impressions were not randomized, so this is not a causal dose--response curve.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{../figures/fig6_dose.pdf}
+\caption{Conversion by number of impressions and arm, with 95\% confidence intervals. Descriptive only: impressions were not randomly assigned.}\label{fig:dose}
+\end{figure}
+
+\section{Limitations}
+\begin{enumerate}
+\item \textbf{Unknown design details.} The documentation does not report the intended allocation ratio, the randomization unit, or the campaign dates. I assume user-level randomization; if users were assigned in clusters (e.g.\ by region or cookie pool), the standard errors would be too small.
+\item \textbf{Post-treatment covariates only.} With no pre-treatment characteristics, balance can be checked only on exposure variables, which assignment may itself affect. The timing imbalance cannot be fully diagnosed.
+\item \textbf{Intent-to-treat contrast.} The estimate compares an ad campaign with a PSA campaign of similar intensity, not ads with no ads at all. If the PSA itself affects purchases (positively or negatively), $\Delta$ is relative to that baseline.
+\item \textbf{Short-run, single-product outcome.} ``Converted'' is a single purchase indicator. I cannot see revenue per purchase, repeat purchases, or whether the ad shifted purchases forward in time rather than creating new ones.
+\item \textbf{External validity.} The product, platform and audience are not described, so the \numLift\% relative lift should not be carried over to other campaigns.
+\end{enumerate}
+
+\section{Conclusion}
+Under valid user-level randomization and no interference, the ad-versus-PSA contrast estimates a causal assignment effect. Conversion rises from \numPPsa\% to \numPAd\%: \numDiff{} pp (95\% CI [\numCiLo, \numCiHi]), or a \numLift\% relative lift, with $z=\numZ$. OLS with timing fixed effects and a trimmed sample give similar estimates, although adjusting for post-treatment variables cannot by itself establish causal robustness. Estimated net incremental purchases are \numIncrPerHundredK{} per 100{,}000 users, or about \numAttribShare\% of ad-arm purchases. Break-even requires contribution profit per incremental conversion to exceed about \numBreakEven{} times incremental cost per user relative to PSA. Future experiments could use a larger holdout for precision and pre-register randomized timing tests to investigate day-level differences.
+
+\paragraph{Reproducibility.} All numbers, tables and figures are produced by the companion notebook \texttt{Final\_Project\_Option1\_AB\_Test.ipynb} (Python 3 with numpy, pandas, scipy, statsmodels and matplotlib; \texttt{np.random.seed(42)}). The notebook writes every statistic quoted in this paper to \texttt{results/numbers.tex}, which the paper reads directly.
+
+\begin{thebibliography}{9}
+\bibitem[Angrist and Pischke(2009)]{angrist2009} Angrist, J.~D., and J.-S. Pischke (2009). \emph{Mostly Harmless Econometrics: An Empiricist's Companion}. Princeton University Press.
+\bibitem[Kohavi et~al.(2020)]{kohavi2020} Kohavi, R., D. Tang, and Y. Xu (2020). \emph{Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing}. Cambridge University Press.
+\bibitem[V\'azquez(2021)]{vazquez} V\'azquez, F. (2021). Marketing A/B Testing [Data set]. Kaggle. \url{https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing}
+\end{thebibliography}
+
+\end{document}

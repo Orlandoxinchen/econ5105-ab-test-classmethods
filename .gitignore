@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+.ipynb_checkpoints/
+*.log
+src/Final_Project_Starter.ipynb
+# earlier slide drafts (kept locally, not part of the repository)
+src/build_slides.py
+src/build_slides_academic.py
+src/build_slides_tables.py
+src/build_equations.py
+slides/eq/
+slides/AB_Test_Presentation.pptx
+slides/AB_Test_Presentation.pdf
+slides/AB_Test_Presentation_Academic.*
+slides/AB_Test_Presentation_Tables.*
+slides/AB_Test_Presentation_Final.*

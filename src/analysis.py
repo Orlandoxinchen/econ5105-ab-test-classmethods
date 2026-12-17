@@ -1,5 +1,5 @@
 # %% [markdown]
-# # ECON 5105 Final Project — Option 1: Marketing A/B Test
+# # ECON 5105 Final Project - Option 1: Marketing A/B Test
 # **Xinchen Leng**
 #
 # **Question.** Did showing an advertisement (versus a public service announcement, PSA)
@@ -9,7 +9,7 @@
 # **Data.** Favio Vázquez, *Marketing A/B Testing*, Kaggle
 # (https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing). One row per user.
 #
-# **Methods.** Only tools from the course (Homework 3–5):
+# **Methods.** Only tools from the course (Homework 3-5):
 # two-proportion $z$-test with the pooled proportion (HW5 Q3), $\chi^2$ test,
 # 95% CI with the unpooled standard error, a Monte Carlo simulation of the test under
 # $H_0$ (HW3/HW4, `np.random.seed(42)`), the sample-size / power formula (HW4 Q3) and the
@@ -115,7 +115,7 @@ print(R)
 # (`total ads`, `most ads day`, `most ads hour`) are recorded **during** the campaign,
 # so they are diagnostics, not pre-treatment characteristics.
 #
-# * `total ads`: Welch's $t$-test (unequal variances, unequal $n$ — HW5 Q2).
+# * `total ads`: Welch's $t$-test (unequal variances, unequal $n$, HW5 Q2).
 # * day and hour of peak exposure: $\chi^2$ test of independence.
 
 # %%
@@ -296,7 +296,7 @@ ax.plot([s["delta"] * 100 for s in sim_pow], [s["sim"] for s in sim_pow], "o", m
 ax.axhline(0.8, color=LIGHT, lw=0.8); ax.text(0.62, 0.82, "power = 0.80", color="0.35", fontsize=9)
 ax.axvline(diff * 100, color=DARK, lw=0.8, ls=":")
 ax.text(diff * 100 - 0.01, 0.62, f"observed\nlift = {diff*100:.2f} pp", fontsize=9, ha="right")
-ax.set_xlabel("True absolute lift (percentage points)"); ax.set_ylabel("Power (two-sided, α = 0.05)")
+ax.set_xlabel("True absolute lift (percentage points)"); ax.set_ylabel("Power (two-sided, \u03b1 = 0.05)")
 ax.set_title(f"Power of the design (baseline = PSA rate {p0*100:.2f}%)", loc="left", fontsize=11)
 ax.legend(loc="lower left", bbox_to_anchor=(0.38, 0.04), fontsize=9); ax.set_ylim(0, 1.02); ax.set_xlim(0, 0.9)
 save(fig, "fig5_power")

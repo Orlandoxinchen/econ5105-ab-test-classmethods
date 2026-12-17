@@ -12,6 +12,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
 \usepackage{natbib}
+\usepackage{fontspec}\setmonofont{SourceCodePro-Regular.otf}[BoldFont=SourceCodePro-Bold.otf,ItalicFont=SourceCodePro-RegularIt.otf,Scale=MatchLowercase,Ligatures=TeXOff]
+\usepackage{xcolor,listings}
+\input{code_style.tex}
 \captionsetup{font=small,labelfont=bf,labelsep=quad}
 \setstretch{1.3}
 \setlength{\parindent}{2em}
@@ -84,7 +87,7 @@ SE(\hat\Delta)=\sqrt{\frac{\hat p_{ad}(1-\hat p_{ad})}{n_{ad}} + \frac{\hat p_{p
 \hat\Delta \pm 1.96\, SE(\hat\Delta).
 \end{equation}
 
-\paragraph{模拟检验。} 与作业中的模拟一样，我也用蒙特卡洛方法检验这一检验，设定 \texttt{np.random.seed(42)}。我在 \emph{$H_0$ 成立}的情况下模拟 \numSimN{} 次实验：两组保持真实样本量，每名用户都以合并概率 $\hat p$ 转化。对每次模拟实验计算同样的 $z$。这可以说明：(i) 当原假设为真时，检验是否大约有 5\% 的拒绝率；(ii) 仅凭偶然，出现与观测值一样大的 $|z|$ 的频率有多高。
+\paragraph{模拟检验。} 与作业中的模拟一样，我也用蒙特卡洛方法检验这一检验（随机种子为 \texttt{np.random.seed(42)}）。我在 \emph{$H_0$ 成立}的情况下模拟 \numSimN{} 次实验：两组保持真实样本量，每名用户都以合并概率 $\hat p$ 转化。对每次模拟实验计算同样的 $z$。这可以说明：(i) 当原假设为真时，检验是否大约有 5\% 的拒绝率；(ii) 仅凭偶然，出现与观测值一样大的 $|z|$ 的频率有多高。
 
 \subsection{检验功效与样本量}
 本文使用课程中的两个公式。对等样本量的两组，要检测从 $p_0$ 到 $p_1$ 的提升，每组所需样本量为
@@ -228,7 +231,7 @@ n &= \frac{(1.96+0.84)^2\,[\numPPsaDec(0.98215) + \numPAdDec(0.97445)]}{(\numDif
 \section{结论}
 在用户层面随机化有效且不存在干扰的前提下，广告与公益广告的比较估计的是分组分配的因果效应。转化率从 \numPPsa\% 上升到 \numPAd\%：提升 \numDiff{} 个百分点（95\% 置信区间 [\numCiLo, \numCiHi]），即 \numLift\% 的相对提升，$z=\numZ$。加入时段固定效应的 OLS 和剔除高曝光用户后的样本给出相近的估计，不过对处理后变量的调整本身并不能确立因果稳健性。估计的净增量购买为每 10 万名用户 \numIncrPerHundredK{} 次，约占广告组购买的 \numAttribShare\%。盈亏平衡要求每次增量转化的边际贡献利润超过相对于公益广告的每用户增量成本的约 \numBreakEven{} 倍。未来的实验可以采用更大的保留组以提高精度，并预先登记随机化的时段实验，以研究星期层面的差异。
 
-\paragraph{可复现性。} 本文的所有数字、表格和图形均由配套 notebook \url{Final_Project_Option1_AB_Test.ipynb} 生成（Python 3，使用 numpy、pandas、scipy、statsmodels 和 matplotlib；\texttt{np.random.seed(42)}）。notebook 把文中引用的每个统计量写入 \texttt{results/numbers.tex}，论文直接读取该文件。中文版与英文版共用同一套分析结果和图形，因此图中的坐标轴与图例为英文。
+\paragraph{可复现性。} 本文的所有数字、表格和图形均由配套 notebook \url{Final_Project_Option1_AB_Test.ipynb} 生成（Python 3，使用 numpy、pandas、scipy、statsmodels 和 matplotlib；\texttt{np.random.seed(42)}）。notebook 把文中引用的每个统计量写入 \texttt{results/numbers.tex}，论文直接读取该文件。代码与数据见 \url{https://github.com/Orlandoxinchen/econ5105-ab-test-classmethods}，Python 代码列于附录~\ref{app:code}。中文版与英文版共用同一套分析结果和图形，因此图中的坐标轴与图例为英文。
 
 {\small\setstretch{1.1}
 \begin{thebibliography}{9}
@@ -236,5 +239,16 @@ n &= \frac{(1.96+0.84)^2\,[\numPPsaDec(0.98215) + \numPAdDec(0.97445)]}{(\numDif
 \bibitem[Kohavi et~al.(2020)]{kohavi2020} Kohavi, R., D. Tang, and Y. Xu (2020). \emph{Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing}. Cambridge University Press.
 \bibitem[V\'azquez(2021)]{vazquez} V\'azquez, F. (2021). Marketing A/B Testing [Data set]. Kaggle. \url{https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing}
 \end{thebibliography}}
+
+\clearpage
+\appendix
+\section{Python 代码}\label{app:code}
+以下是完整的复现代码：\texttt{demo.py} 逐步运行主检验；\texttt{src/analysis.py} 生成文中所有数字、表格和图形（与配套 notebook 逐个单元格相同）。在仓库根目录运行 \texttt{./reproduce.sh} 即可重建全部结果。代码中的注释为英文。
+
+\subsection{快速演示：\texttt{demo.py}}
+\lstinputlisting[style=py]{../demo.py}
+
+\subsection{完整复现脚本：\texttt{src/analysis.py}}
+\lstinputlisting[style=py]{../src/analysis.py}
 
 \end{document}

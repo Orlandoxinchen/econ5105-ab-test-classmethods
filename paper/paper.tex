@@ -7,6 +7,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
 \usepackage{natbib}
+\usepackage{fontspec}\setmonofont{SourceCodePro-Regular.otf}[BoldFont=SourceCodePro-Bold.otf,ItalicFont=SourceCodePro-RegularIt.otf,Scale=MatchLowercase,Ligatures=TeXOff]
+\usepackage{xcolor,listings}
+\input{code_style.tex}
 \captionsetup{font=small,labelfont=bf}
 \setstretch{1.15}
 \setlength{\emergencystretch}{3em}
@@ -214,12 +217,23 @@ Peak exposure is post-assignment, so these are exploratory contrasts, not causal
 \section{Conclusion}
 Under valid user-level randomization and no interference, the ad-versus-PSA contrast estimates a causal assignment effect. Conversion rises from \numPPsa\% to \numPAd\%: \numDiff{} pp (95\% CI [\numCiLo, \numCiHi]), or a \numLift\% relative lift, with $z=\numZ$. OLS with timing fixed effects and a trimmed sample give similar estimates, although adjusting for post-treatment variables cannot by itself establish causal robustness. Estimated net incremental purchases are \numIncrPerHundredK{} per 100{,}000 users, or about \numAttribShare\% of ad-arm purchases. Break-even requires contribution profit per incremental conversion to exceed about \numBreakEven{} times incremental cost per user relative to PSA. Future experiments could use a larger holdout for precision and pre-register randomized timing tests to investigate day-level differences.
 
-\paragraph{Reproducibility.} All numbers, tables and figures are produced by the companion notebook \texttt{Final\_Project\_Option1\_AB\_Test.ipynb} (Python 3 with numpy, pandas, scipy, statsmodels and matplotlib; \texttt{np.random.seed(42)}). The notebook writes every statistic quoted in this paper to \texttt{results/numbers.tex}, which the paper reads directly.
+\paragraph{Reproducibility.} All numbers, tables and figures are produced by the companion notebook \url{Final_Project_Option1_AB_Test.ipynb} (Python 3 with numpy, pandas, scipy, statsmodels and matplotlib; \texttt{np.random.seed(42)}). The notebook writes every statistic quoted in this paper to \texttt{results/numbers.tex}, which the paper reads directly. The code and data are at \url{https://github.com/Orlandoxinchen/econ5105-ab-test-classmethods}, and the Python code is listed in Appendix~\ref{app:code}.
 
 \begin{thebibliography}{9}
 \bibitem[Angrist and Pischke(2009)]{angrist2009} Angrist, J.~D., and J.-S. Pischke (2009). \emph{Mostly Harmless Econometrics: An Empiricist's Companion}. Princeton University Press.
 \bibitem[Kohavi et~al.(2020)]{kohavi2020} Kohavi, R., D. Tang, and Y. Xu (2020). \emph{Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing}. Cambridge University Press.
 \bibitem[V\'azquez(2021)]{vazquez} V\'azquez, F. (2021). Marketing A/B Testing [Data set]. Kaggle. \url{https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing}
 \end{thebibliography}
+
+\clearpage
+\appendix
+\section{Python Code}\label{app:code}
+The code below is the complete replication: \texttt{demo.py} runs the headline test step by step, and \texttt{src/analysis.py} produces every number, table and figure in the paper (it is also the companion notebook, cell by cell). Run \texttt{./reproduce.sh} from the repository root to rebuild everything.
+
+\subsection{Quick demo: \texttt{demo.py}}
+\lstinputlisting[style=py]{../demo.py}
+
+\subsection{Full replication script: \texttt{src/analysis.py}}
+\lstinputlisting[style=py]{../src/analysis.py}
 
 \end{document}

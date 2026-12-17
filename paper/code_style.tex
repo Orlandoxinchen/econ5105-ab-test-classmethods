@@ -1,0 +1,24 @@
+% Colored Python listings for the code appendix (shared by paper.tex and paper_zh.tex)
+\definecolor{codebg}{RGB}{247,247,245}
+\definecolor{codekw}{RGB}{0,51,179}
+\definecolor{codecomment}{RGB}{0,128,0}
+\definecolor{codestring}{RGB}{176,32,32}
+\definecolor{codefunc}{RGB}{128,0,128}
+\definecolor{codenum}{RGB}{140,140,140}
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
+  emph={np,pd,stats,smf,plt,matplotlib,pathlib,json,os,argparse},
+  emphstyle=\color{codefunc},
+  morekeywords={True,False,None,with,as,assert,lambda,yield},
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{black!25}, framesep=3pt,
+  numbers=left, numberstyle=\tiny\color{codenum}, numbersep=6pt, xleftmargin=1.6em,
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{codenum}{$\hookrightarrow$}\space},
+  showstringspaces=false, columns=fullflexible, keepspaces=true, tabsize=4,
+  upquote=true, extendedchars=true
+}

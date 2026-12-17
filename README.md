@@ -78,6 +78,122 @@ The paper and slides contain no hand-typed statistics: they read `results/number
 Because the group is assigned at random, targeting and user interest cannot drive who sees the
 ad, so the difference in conversion rates is the causal effect of the ad relative to the PSA.
 
+## Core code
+
+Excerpts from [`src/analysis.py`](src/analysis.py), copied verbatim. The full script (608 lines)
+and the executed notebook contain every step, table and figure; both papers list the complete
+code (`demo.py` and `src/analysis.py`) with syntax highlighting in Appendix A.
+
+**1. Two-proportion z-test with the pooled proportion (HW5 Q3)**
+
+```python
+def two_prop_z(x1, n1, x0, n0):
+    """Two-proportion z-test exactly as in HW5 Q3: pooled p-hat under H0."""
+    p1, p0 = x1 / n1, x0 / n0
+    pbar = (x1 + x0) / (n1 + n0)
+    se_pool = np.sqrt(pbar * (1 - pbar) * (1 / n1 + 1 / n0))
+    z = (p1 - p0) / se_pool
+    p_two = 2 * (1 - stats.norm.cdf(abs(z)))
+    return dict(p1=p1, p0=p0, pbar=pbar, se_pool=se_pool, z=z, p_two=p_two,
+                p_one=1 - stats.norm.cdf(z))
+```
+
+**2. Main test, 95% CI with the unpooled SE, and χ² = z²**
+
+```python
+T = two_prop_z(x1, n1, x0, n0)
+diff = p1 - p0
+se_unpooled = np.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / n0)
+ci = (diff - Z_CRIT * se_unpooled, diff + Z_CRIT * se_unpooled)
+# chi-square on the 2x2 table (no continuity correction) equals z^2
+tab2 = np.array([[x1, n1 - x1], [x0, n0 - x0]])
+chi2_nc, p_chi, _, expected = stats.chi2_contingency(tab2, correction=False)
+R.update(pbar=T["pbar"], se_pool=T["se_pool"], z=T["z"], p_z=T["p_two"], p_z_one=T["p_one"],
+         diff=diff, se_diff=se_unpooled, ci_lo=ci[0], ci_hi=ci[1],
+         chi2=chi2_nc, p_chi2=p_chi, min_expected=float(expected.min()),
+         lift=diff / p0, rr=p1 / p0)
+```
+
+**3. Simulation of the test under H₀ (HW3/HW4, `np.random.seed(42)`)**
+
+```python
+N_SIM = 10_000
+sim_x1 = np.random.binomial(n1, T["pbar"], size=N_SIM)
+sim_x0 = np.random.binomial(n0, T["pbar"], size=N_SIM)
+sim_p1, sim_p0 = sim_x1 / n1, sim_x0 / n0
+sim_pool = (sim_x1 + sim_x0) / (n1 + n0)
+sim_z = (sim_p1 - sim_p0) / np.sqrt(sim_pool * (1 - sim_pool) * (1 / n1 + 1 / n0))
+R["sim_n"] = N_SIM
+R["sim_type1"] = float(np.mean(np.abs(sim_z) > Z_CRIT))
+R["sim_type1_mcse"] = float(np.sqrt(0.05 * 0.95 / N_SIM))
+R["sim_n_extreme"] = int(np.sum(np.abs(sim_z) >= abs(T["z"])))
+R["sim_max_absz"] = float(np.abs(sim_z).max())
+R["sim_p"] = (R["sim_n_extreme"] + 1) / (N_SIM + 1)
+```
+
+**4. Power and minimum detectable effect (HW4 formulas)**
+
+```python
+def se_diff(pc, delta, nt, nc):
+    pt = pc + delta
+    return np.sqrt(pt * (1 - pt) / nt + pc * (1 - pc) / nc)
+
+def power(delta, nt, nc, pc=p0):
+    return 1 - stats.norm.cdf(Z_CRIT - delta / se_diff(pc, delta, nt, nc))
+
+def mde(nt, nc, pc=p0):
+    d = (Z_CRIT + Z_POWER) * se_diff(pc, 0.0, nt, nc)      # start from the SE at delta = 0
+    for _ in range(50):                                       # fixed-point: p1 = p0 + delta
+        d = (Z_CRIT + Z_POWER) * se_diff(pc, d, nt, nc)
+    return d
+
+n_half = (n1 + n0) / 2
+R["mde"] = mde(n1, n0); R["mde_rel"] = R["mde"] / p0
+R["mde_5050"] = mde(n_half, n_half); R["mde_5050_rel"] = R["mde_5050"] / p0
+R["power_obs"] = float(power(diff, n1, n0))
+R["delta_obs"] = float(diff / se_diff(p0, diff, n1, n0))
+# HW4 Q3 formula: users per group (equal groups) to detect the observed lift
+num = (Z_CRIT + Z_POWER) ** 2 * (p0 * (1 - p0) + p1 * (1 - p1))
+R["n_req_equal"] = num / diff ** 2
+```
+
+**5. OLS linear probability model with HC1 robust standard errors (HW5 Part 2)**
+
+```python
+specs = {
+    "(1) No controls": "converted ~ treat",
+    "(2) + day FE": "converted ~ treat + C(day)",
+    "(3) + day, hour FE": "converted ~ treat + C(day) + C(hour)",
+    "(4) + log total ads": "converted ~ treat + C(day) + C(hour) + np.log(total_ads)",
+}
+lpm = {k: smf.ols(f, data=df).fit(cov_type="HC1") for k, f in specs.items()}
+R["lpm"] = {k: dict(b=float(m.params["treat"]), se=float(m.bse["treat"]),
+```
+
+**6. Subgroups with a Bonferroni correction**
+
+```python
+def subgroup(col, levels):
+    rows = []
+    for lv in levels:
+        s = df[df[col] == lv]
+        xa, na = int(s.loc[s.treat == 1, "converted"].sum()), int((s.treat == 1).sum())
+        xp, np_ = int(s.loc[s.treat == 0, "converted"].sum()), int((s.treat == 0).sum())
+        t_ = two_prop_z(xa, na, xp, np_)
+        se_ = np.sqrt(t_["p1"] * (1 - t_["p1"]) / na + t_["p0"] * (1 - t_["p0"]) / np_)
+        rows.append(dict(level=lv, n_ad=na, n_psa=np_, x_ad=xa, x_psa=xp, p_ad=t_["p1"], p_psa=t_["p0"],
+                         diff=t_["p1"] - t_["p0"], se=se_, z=t_["z"], p=t_["p_two"],
+                         exp_psa=np_ * t_["pbar"]))
+    out = pd.DataFrame(rows)
+    m = len(out)
+    out["p_bonf"] = np.minimum(1, out.p * m)
+    zb = stats.norm.ppf(1 - ALPHA / (2 * m))
+    out["lo"], out["hi"] = out["diff"] - Z_CRIT * out.se, out["diff"] + Z_CRIT * out.se
+    out["lo_bonf"], out["hi_bonf"] = out["diff"] - zb * out.se, out["diff"] + zb * out.se
+    return out, zb
+
+```
+
 ## Results
 
 ### Main test
@@ -151,7 +267,7 @@ profit estimate.
 | [`reproduce.sh`](reproduce.sh) | full replication |
 | [`src/`](src) | analysis and build scripts |
 | [`Final_Project_Option1_AB_Test.ipynb`](Final_Project_Option1_AB_Test.ipynb) | the analysis as an executed notebook |
-| [`paper/paper.pdf`](paper/paper.pdf) · [`paper/paper_zh.pdf`](paper/paper_zh.pdf) | paper in English and Chinese (LaTeX sources alongside) |
+| [`paper/paper.pdf`](paper/paper.pdf) · [`paper/paper_zh.pdf`](paper/paper_zh.pdf) | paper in English and Chinese, with the full Python code in color in Appendix A (LaTeX sources alongside) |
 | [`slides/AB_Test_Presentation_Diagrams.pdf`](slides/AB_Test_Presentation_Diagrams.pdf) | slides (PPTX with speaker notes alongside) |
 | [`figures/`](figures) | all figures and diagrams |
 | [`results/`](results) | every reported number and all tables |

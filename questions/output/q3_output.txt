@@ -1,0 +1,12 @@
+==========================================================================
+ Q3  How large is the lift?
+     95% CI with the unpooled standard error
+==========================================================================
+  Conversion rate, ad                 2.555%  (95% CI 2.513% to 2.596%)
+  Conversion rate, PSA                1.785%  (95% CI 1.616% to 1.955%)
+  Unpooled SE of the difference       0.000889
+  Absolute lift                       0.769 pp   95% CI [0.595, 0.943] pp
+  Relative lift                       43.1%  (ratio p_ad / p_psa = 1.431)
+--------------------------------------------------------------------------
+  Answer: The ad raises conversion by 0.77 percentage points, a 43%
+          relative lift. The whole 95% CI [0.60, 0.94] pp is above zero.

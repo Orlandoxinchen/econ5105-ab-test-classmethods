@@ -217,7 +217,7 @@ Peak exposure is post-assignment, so these are exploratory contrasts, not causal
 \section{Conclusion}
 Under valid user-level randomization and no interference, the ad-versus-PSA contrast estimates a causal assignment effect. Conversion rises from \numPPsa\% to \numPAd\%: \numDiff{} pp (95\% CI [\numCiLo, \numCiHi]), or a \numLift\% relative lift, with $z=\numZ$. OLS with timing fixed effects and a trimmed sample give similar estimates, although adjusting for post-treatment variables cannot by itself establish causal robustness. Estimated net incremental purchases are \numIncrPerHundredK{} per 100{,}000 users, or about \numAttribShare\% of ad-arm purchases. Break-even requires contribution profit per incremental conversion to exceed about \numBreakEven{} times incremental cost per user relative to PSA. Future experiments could use a larger holdout for precision and pre-register randomized timing tests to investigate day-level differences.
 
-\paragraph{Reproducibility.} All numbers, tables and figures are produced by the companion notebook \url{Final_Project_Option1_AB_Test.ipynb} (Python 3 with numpy, pandas, scipy, statsmodels and matplotlib; \texttt{np.random.seed(42)}). The notebook writes every statistic quoted in this paper to \texttt{results/numbers.tex}, which the paper reads directly. The code and data are at \url{https://github.com/Orlandoxinchen/econ5105-ab-test-classmethods}, and the Python code is listed in Appendix~\ref{app:code}.
+\paragraph{Reproducibility.} All numbers, tables and figures are produced by the companion notebook \url{Final_Project_Option1_AB_Test.ipynb} (Python 3 with numpy, pandas, scipy, statsmodels and matplotlib; \texttt{np.random.seed(42)}). The notebook writes every statistic quoted in this paper to \texttt{results/numbers.tex}, which the paper reads directly. The code and data are at \url{https://github.com/Orlandoxinchen/econ5105-ab-test-classmethods}, and the Python code for each question, with its output, is listed in Appendix~\ref{app:code}.
 
 \begin{thebibliography}{9}
 \bibitem[Angrist and Pischke(2009)]{angrist2009} Angrist, J.~D., and J.-S. Pischke (2009). \emph{Mostly Harmless Econometrics: An Empiricist's Companion}. Princeton University Press.
@@ -227,13 +227,52 @@ Under valid user-level randomization and no interference, the ad-versus-PSA cont
 
 \clearpage
 \appendix
-\section{Python Code}\label{app:code}
-The code below is the complete replication: \texttt{demo.py} runs the headline test step by step, and \texttt{src/analysis.py} produces every number, table and figure in the paper (it is also the companion notebook, cell by cell). Run \texttt{./reproduce.sh} from the repository root to rebuild everything.
+\section{Python Code by Question}\label{app:code}
+Each question has its own script in \url{questions/}. A script prints its answer step by step and saves one figure; \url{questions/run_all.py} runs all seven, and the notebook \url{Presentation_by_Question.ipynb} shows the same code with its output and figures. Shared helpers (data loading, the $z$-test, the simulations and the plot style) are in \url{questions/common.py}, listed in Section~\ref{app:common}. The simulations use \texttt{np.random.seed(42)} and draw in the same order as the full pipeline \url{src/analysis.py}, so every number below matches the paper.
 
-\subsection{Quick demo: \texttt{demo.py}}
-\lstinputlisting[style=py]{../demo.py}
+\subsection{Q1. Is the experiment well randomized?}
+\lstinputlisting[style=py]{../questions/q1_data_balance.py}
+\noindent\textit{Output}
+\lstinputlisting[style=out]{../questions/output/q1_output.txt}
 
-\subsection{Full replication script: \texttt{src/analysis.py}}
-\lstinputlisting[style=py]{../src/analysis.py}
+\clearpage
+\subsection{Q2. Did the ad raise conversion?}
+\lstinputlisting[style=py]{../questions/q2_ztest.py}
+\noindent\textit{Output}
+\lstinputlisting[style=out]{../questions/output/q2_output.txt}
+
+\clearpage
+\subsection{Q3. How large is the lift?}
+\lstinputlisting[style=py]{../questions/q3_confidence_interval.py}
+\noindent\textit{Output}
+\lstinputlisting[style=out]{../questions/output/q3_output.txt}
+
+\clearpage
+\subsection{Q4. Was the experiment large enough?}
+\lstinputlisting[style=py]{../questions/q4_power_mde.py}
+\noindent\textit{Output}
+\lstinputlisting[style=out]{../questions/output/q4_output.txt}
+
+\clearpage
+\subsection{Q5. Is the result robust?}
+\lstinputlisting[style=py]{../questions/q5_ols_robustness.py}
+\noindent\textit{Output}
+\lstinputlisting[style=out]{../questions/output/q5_output.txt}
+
+\clearpage
+\subsection{Q6. Does the effect differ by day or time of day?}
+\lstinputlisting[style=py]{../questions/q6_subgroups_bonferroni.py}
+\noindent\textit{Output}
+\lstinputlisting[style=out]{../questions/output/q6_output.txt}
+
+\clearpage
+\subsection{Q7. Is the effect economically meaningful?}
+\lstinputlisting[style=py]{../questions/q7_economic_significance.py}
+\noindent\textit{Output}
+\lstinputlisting[style=out]{../questions/output/q7_output.txt}
+
+\clearpage
+\subsection{Shared helpers: \texttt{questions/common.py}}\label{app:common}
+\lstinputlisting[style=py]{../questions/common.py}
 
 \end{document}

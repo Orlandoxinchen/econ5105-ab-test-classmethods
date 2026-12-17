@@ -22,3 +22,12 @@
   showstringspaces=false, columns=fullflexible, keepspaces=true, tabsize=4,
   upquote=true, extendedchars=true
 }
+% Plain style for program output
+\definecolor{outbg}{RGB}{252,252,252}
+\lstdefinestyle{out}{
+  basicstyle=\ttfamily\scriptsize\color{black!80},
+  backgroundcolor=\color{outbg},
+  frame=leftline, rulecolor=\color{codekw}, framerule=1.2pt, framesep=6pt,
+  xleftmargin=1.6em, breaklines=true, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, upquote=true
+}

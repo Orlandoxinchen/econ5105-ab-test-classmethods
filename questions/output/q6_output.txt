@@ -1,0 +1,24 @@
+==========================================================================
+ Q6  Does the effect differ by day or time of day?
+     z-test per subgroup + Bonferroni
+==========================================================================
+  subgroup          lift, pp      z         p  Bonferroni p  significant?
+  Monday                1.07   3.48    0.0005        0.0036  yes
+  Tuesday               1.60   4.97    0.0000        0.0000  yes
+  Wednesday             0.96   3.56    0.0004        0.0026  yes
+  Thursday              0.14   0.59    0.5548        1.0000  no
+  Friday                0.62   2.53    0.0116        0.0810  no
+  Saturday              0.73   2.67    0.0075        0.0524  no
+  Sunday                0.40   1.41    0.1572        1.0000  no
+  Night 0-5             1.21   2.84    0.0045        0.0181  yes
+  Morning 6-11          0.86   4.46    0.0000        0.0000  yes
+  Afternoon 12-17       0.75   4.71    0.0000        0.0000  yes
+  Evening 18-23         0.68   3.21    0.0013        0.0054  yes
+
+  Night block (1 PSA conversion)      z-test p = 0.0045
+  Simulation check under H0           P(|z| >= 2.84) = 0.0056
+--------------------------------------------------------------------------
+  Answer: The lift is positive in every subgroup. After Bonferroni, 3 of 7
+          days (Mon-Wed) and 4 of 4 time blocks are significant.
+          Peak-exposure timing is recorded after assignment, so these
+          differences are exploratory.

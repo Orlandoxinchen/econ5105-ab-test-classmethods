@@ -231,7 +231,7 @@ n &= \frac{(1.96+0.84)^2\,[\numPPsaDec(0.98215) + \numPAdDec(0.97445)]}{(\numDif
 \section{结论}
 在用户层面随机化有效且不存在干扰的前提下，广告与公益广告的比较估计的是分组分配的因果效应。转化率从 \numPPsa\% 上升到 \numPAd\%：提升 \numDiff{} 个百分点（95\% 置信区间 [\numCiLo, \numCiHi]），即 \numLift\% 的相对提升，$z=\numZ$。加入时段固定效应的 OLS 和剔除高曝光用户后的样本给出相近的估计，不过对处理后变量的调整本身并不能确立因果稳健性。估计的净增量购买为每 10 万名用户 \numIncrPerHundredK{} 次，约占广告组购买的 \numAttribShare\%。盈亏平衡要求每次增量转化的边际贡献利润超过相对于公益广告的每用户增量成本的约 \numBreakEven{} 倍。未来的实验可以采用更大的保留组以提高精度，并预先登记随机化的时段实验，以研究星期层面的差异。
 
-\paragraph{可复现性。} 本文的所有数字、表格和图形均由配套 notebook \url{Final_Project_Option1_AB_Test.ipynb} 生成（Python 3，使用 numpy、pandas、scipy、statsmodels 和 matplotlib；\texttt{np.random.seed(42)}）。notebook 把文中引用的每个统计量写入 \texttt{results/numbers.tex}，论文直接读取该文件。代码与数据见 \url{https://github.com/Orlandoxinchen/econ5105-ab-test-classmethods}，Python 代码列于附录~\ref{app:code}。中文版与英文版共用同一套分析结果和图形，因此图中的坐标轴与图例为英文。
+\paragraph{可复现性。} 本文的所有数字、表格和图形均由配套 notebook \url{Final_Project_Option1_AB_Test.ipynb} 生成（Python 3，使用 numpy、pandas、scipy、statsmodels 和 matplotlib；\texttt{np.random.seed(42)}）。notebook 把文中引用的每个统计量写入 \texttt{results/numbers.tex}，论文直接读取该文件。代码与数据见 \url{https://github.com/Orlandoxinchen/econ5105-ab-test-classmethods}，各问题的 Python 代码及输出列于附录~\ref{app:code}。中文版与英文版共用同一套分析结果和图形，因此图中的坐标轴与图例为英文。
 
 {\small\setstretch{1.1}
 \begin{thebibliography}{9}
@@ -242,13 +242,52 @@ n &= \frac{(1.96+0.84)^2\,[\numPPsaDec(0.98215) + \numPAdDec(0.97445)]}{(\numDif
 
 \clearpage
 \appendix
-\section{Python 代码}\label{app:code}
-以下是完整的复现代码：\texttt{demo.py} 逐步运行主检验；\texttt{src/analysis.py} 生成文中所有数字、表格和图形（与配套 notebook 逐个单元格相同）。在仓库根目录运行 \texttt{./reproduce.sh} 即可重建全部结果。代码中的注释为英文。
+\section{分题 Python 代码}\label{app:code}
+每个问题对应 \url{questions/} 中的一个脚本。脚本逐步打印答案并保存一张图；\url{questions/run_all.py} 依次运行全部七题，notebook \url{Presentation_by_Question.ipynb} 展示同样的代码及其输出和图形。共用函数（读取数据、$z$ 检验、模拟和作图格式）在 \url{questions/common.py} 中，列于第~\ref{app:common} 节。模拟使用 \texttt{np.random.seed(42)}，抽样顺序与完整流程 \url{src/analysis.py} 相同，因此下面的每个数字都与正文一致。代码中的注释和输出为英文。
 
-\subsection{快速演示：\texttt{demo.py}}
-\lstinputlisting[style=py]{../demo.py}
+\subsection{Q1. 随机分组是否有效？}
+\lstinputlisting[style=py]{../questions/q1_data_balance.py}
+\noindent\textit{输出}
+\lstinputlisting[style=out]{../questions/output/q1_output.txt}
 
-\subsection{完整复现脚本：\texttt{src/analysis.py}}
-\lstinputlisting[style=py]{../src/analysis.py}
+\clearpage
+\subsection{Q2. 广告是否提高了转化率？}
+\lstinputlisting[style=py]{../questions/q2_ztest.py}
+\noindent\textit{输出}
+\lstinputlisting[style=out]{../questions/output/q2_output.txt}
+
+\clearpage
+\subsection{Q3. 提升有多大？}
+\lstinputlisting[style=py]{../questions/q3_confidence_interval.py}
+\noindent\textit{输出}
+\lstinputlisting[style=out]{../questions/output/q3_output.txt}
+
+\clearpage
+\subsection{Q4. 实验的样本量够不够？}
+\lstinputlisting[style=py]{../questions/q4_power_mde.py}
+\noindent\textit{输出}
+\lstinputlisting[style=out]{../questions/output/q4_output.txt}
+
+\clearpage
+\subsection{Q5. 结果是否稳健？}
+\lstinputlisting[style=py]{../questions/q5_ols_robustness.py}
+\noindent\textit{输出}
+\lstinputlisting[style=out]{../questions/output/q5_output.txt}
+
+\clearpage
+\subsection{Q6. 效应是否随日期或时段不同？}
+\lstinputlisting[style=py]{../questions/q6_subgroups_bonferroni.py}
+\noindent\textit{输出}
+\lstinputlisting[style=out]{../questions/output/q6_output.txt}
+
+\clearpage
+\subsection{Q7. 效应在经济上是否重要？}
+\lstinputlisting[style=py]{../questions/q7_economic_significance.py}
+\noindent\textit{输出}
+\lstinputlisting[style=out]{../questions/output/q7_output.txt}
+
+\clearpage
+\subsection{共用函数：\texttt{questions/common.py}}\label{app:common}
+\lstinputlisting[style=py]{../questions/common.py}
 
 \end{document}

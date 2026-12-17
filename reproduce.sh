@@ -5,6 +5,9 @@ cd "$(dirname "$0")"
 PY=${PYTHON:-python}
 
 $PY src/analysis.py               # results/numbers.{tex,json}, results/results.json, results/tables/, figures/fig*.{pdf,png}
+$PY questions/run_all.py          # questions/output/: one printed answer + one figure per question
+$PY questions/build_presentation_notebook.py
+jupyter nbconvert --to notebook --execute --inplace Presentation_by_Question.ipynb
 $PY src/build_tables_zh.py        # results/tables_zh/ (Chinese paper)
 $PY src/build_diagrams.py         # figures/diag_*.png (schematic diagrams)
 $PY src/build_title_art.py        # figures/title_art.png (cover illustration)

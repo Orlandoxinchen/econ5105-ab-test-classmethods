@@ -1,0 +1,13 @@
+==========================================================================
+ Q1  Is the experiment well randomized?
+     Group sizes, Welch t-test (HW5 Q2), chi-square test of independence
+==========================================================================
+  Users                               588,101  (ad 564,577 = 96.0%, PSA 23,524 = 4.0%)
+  Mean total ads (ad vs PSA)          24.82 vs 24.76
+  Welch t-test                        t = 0.22, df = 25,608, p = 0.83
+  Chi-square, day x arm               chi2(6) = 235.6, p = 4.8e-48
+  Chi-square, hour x arm              chi2(23) = 192.3, p = 1.1e-28
+--------------------------------------------------------------------------
+  Answer: Total ads are balanced (p = 0.83). The day and hour of peak
+          exposure differ between arms, so Q5 adds day and hour controls
+          to check that this does not drive the result.

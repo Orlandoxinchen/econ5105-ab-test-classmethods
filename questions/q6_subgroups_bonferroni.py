@@ -47,7 +47,7 @@ pb = (night.x1 + night.x0) / (night.n1 + night.n0)
 with np.errstate(divide="ignore", invalid="ignore"):
     sim_z = simulate_h0(int(night.n1), int(night.n0), pb)
 print()
-line(f"Night block ({int(night.x0)} PSA conversions)", f"z-test p = {night.p:.4f}")
+line(f"Night block (PSA conversions = {int(night.x0)})", f"z-test p = {night.p:.4f}")
 line("Simulation check under H0",
      f"P(|z| >= {night.z:.2f}) = {np.mean(np.abs(sim_z) >= abs(night.z)):.4f}")
 

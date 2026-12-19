@@ -20,7 +20,7 @@ pip install -r requirements.txt
 | 2 | [`questions/run_all.py`](questions/run_all.py) | `questions/output/`: printed output and one figure per question |
 | 3 | [`src/build_tables_zh.py`](src/build_tables_zh.py) | `results/tables_zh/` |
 | 4 | [`demo.py`](demo.py) | `demo/demo_result.png` |
-| 5 | [`src/build_notebook.py`](src/build_notebook.py), [`questions/build_presentation_notebook.py`](questions/build_presentation_notebook.py) + `nbconvert` | executed notebooks in `output/` |
+| 5 | `nbconvert` on the two notebooks | executed notebooks in `output/` |
 
 One question at a time:
 
@@ -46,7 +46,9 @@ Shared helpers (data loading, the z-test, simulations, printing and plot style) 
 [`questions/common.py`](questions/common.py). [`src/analysis.py`](src/analysis.py) is the full
 pipeline in one file; [`Final_Project_Option1_AB_Test.ipynb`](Final_Project_Option1_AB_Test.ipynb)
 and [`Presentation_by_Question.ipynb`](Presentation_by_Question.ipynb) are the same code as
-notebooks, stored without output.
+notebooks, stored without output (regenerate them with
+[`src/build_notebook.py`](src/build_notebook.py) and
+[`questions/build_presentation_notebook.py`](questions/build_presentation_notebook.py) after editing the scripts).
 
 ## Repository
 

@@ -2,7 +2,7 @@
 
 Method: the Q2 z-test within each subgroup (7 days, 4 time blocks), with a
 Bonferroni correction (alpha / m) because 11 tests are run. The night block
-has only 1 PSA conversion, so its z-test is checked by simulation under H0.
+has very few PSA conversions, so its z-test is checked by simulation under H0.
 """
 import numpy as np
 import pandas as pd

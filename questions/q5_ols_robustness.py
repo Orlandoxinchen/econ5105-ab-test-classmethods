@@ -7,7 +7,7 @@ exactly p_ad - p_psa. Alternative sample: drop the top 1% of users by total ads.
 import numpy as np
 import statsmodels.formula.api as smf
 import matplotlib.pyplot as plt
-from common import load_data, header, line, answer, save, NAVY, GREY
+from common import load_data, header, line, save, NAVY, GREY
 
 df = load_data()
 df["ad"] = df.treat
@@ -30,9 +30,6 @@ for name, formula in list(specs.items()) + [("(5) drop top 1% of exposure", "con
     rows.append((name, b, lo, hi))
     print(f"  {name:<30}{b:>10.3f}{se:>9.3f}      [{lo:.3f}, {hi:.3f}]")
 print("  * total ads is recorded during the campaign (post-treatment): sensitivity check only")
-
-answer("Yes. Day and hour controls move the estimate by less than 0.01 pp, and dropping "
-       "heavy-exposure users gives 0.79 pp. Only the post-treatment control (4) lowers it.")
 
 fig, ax = plt.subplots(figsize=(7, 3.2))
 for i, (name, b, lo, hi) in enumerate(rows[::-1]):

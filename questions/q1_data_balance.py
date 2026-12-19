@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 import matplotlib.pyplot as plt
-from common import load_data, arm_counts, header, line, answer, save, DAYS, NAVY, LIGHT
+from common import load_data, arm_counts, header, line, save, DAYS, NAVY, LIGHT
 
 df = load_data()
 n1, x1, n0, x0 = arm_counts(df)
@@ -31,10 +31,6 @@ line("Welch t-test", f"t = {welch.statistic:.2f}, df = {dof:,.0f}, p = {welch.pv
 for col in ["day", "hour"]:
     chi2, pval, k, _ = stats.chi2_contingency(pd.crosstab(df[col], df.group))
     line(f"Chi-square, {col} x arm", f"chi2({k}) = {chi2:.1f}, p = {pval:.1e}")
-
-answer("Total ads are balanced (p = 0.83). The day and hour of peak exposure differ "
-       "between arms, so Q5 adds day and hour controls to check that this does not "
-       "drive the result.")
 
 share = pd.crosstab(df.day, df.group, normalize="columns").loc[DAYS] * 100
 fig, ax = plt.subplots(figsize=(7, 3.2))

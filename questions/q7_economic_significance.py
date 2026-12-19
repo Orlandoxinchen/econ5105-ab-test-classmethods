@@ -6,7 +6,7 @@ of profit per purchase to cost per user (the data contain no prices or costs).
 """
 import numpy as np
 import matplotlib.pyplot as plt
-from common import (load_data, arm_counts, unpooled_se, header, line, answer, save,
+from common import (load_data, arm_counts, unpooled_se, header, line, save,
                     Z_CRIT, NAVY, LIGHT)
 
 df = load_data()
@@ -23,10 +23,6 @@ line("Extra purchases in the ad arm", f"{diff * n1:,.0f} of {x1:,}")
 line("Share caused by the ad",
      f"{diff * n1 / x1:.0%}  (95% CI {lo * n1 / x1:.0%} to {hi * n1 / x1:.0%})")
 line("Break-even: profit / cost >", f"{1 / diff:.0f}  (at the CI lower bound: {1 / lo:.0f})")
-
-answer(f"Yes. About {diff*1e5:,.0f} extra purchases per 100,000 users; roughly "
-       f"{diff*n1/x1:.0%} of ad-arm purchases would not have happened with the PSA. The ad "
-       f"pays if profit per purchase exceeds about {1/diff:.0f} times the extra cost per user.")
 
 fig, ax = plt.subplots(figsize=(7, 2.8))
 base, extra = p0 * 1e5, diff * 1e5

@@ -130,13 +130,6 @@ def line(label, value):
     print(f"  {label:<36}{value}")
 
 
-def answer(text):
-    print("-" * WIDTH)
-    for i, chunk in enumerate(_wrap(text, WIDTH - 10)):
-        print(("  Answer: " if i == 0 else "          ") + chunk)
-    print()
-
-
 def _wrap(text, width):
     words, rows, cur = text.split(), [], ""
     for w in words:

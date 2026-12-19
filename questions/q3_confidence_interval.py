@@ -5,7 +5,7 @@ Method: difference in proportions with a 95% CI that uses the unpooled SE
 """
 import numpy as np
 import matplotlib.pyplot as plt
-from common import (load_data, arm_counts, unpooled_se, header, line, answer, save,
+from common import (load_data, arm_counts, unpooled_se, header, line, save,
                     Z_CRIT, NAVY, LIGHT)
 
 df = load_data()
@@ -28,9 +28,6 @@ for name, p, n in [("ad", p1, n1), ("PSA", p0, n0)]:
 line("Unpooled SE of the difference", f"{se:.6f}")
 line("Absolute lift", f"{diff * 100:.3f} pp   95% CI [{lo * 100:.3f}, {hi * 100:.3f}] pp")
 line("Relative lift", f"{diff / p0:.1%}  (ratio p_ad / p_psa = {p1 / p0:.3f})")
-
-answer(f"The ad raises conversion by {diff*100:.2f} percentage points, a {diff/p0:.0%} "
-       f"relative lift. The whole 95% CI [{lo*100:.2f}, {hi*100:.2f}] pp is above zero.")
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(8, 3.2), gridspec_kw={"width_ratios": [1, 1.2]})
 err = [Z_CRIT * np.sqrt(p * (1 - p) / n) * 100 for p, n in ((p0, n0), (p1, n1))]

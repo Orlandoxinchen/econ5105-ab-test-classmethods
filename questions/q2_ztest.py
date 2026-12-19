@@ -8,7 +8,7 @@ H0: p_ad = p_psa   vs   H1: p_ad != p_psa,   alpha = 0.05.
 import numpy as np
 from scipy import stats
 import matplotlib.pyplot as plt
-from common import (load_data, arm_counts, two_prop_z, simulate_h0, header, line, answer,
+from common import (load_data, arm_counts, two_prop_z, simulate_h0, header, line,
                     save, SEED, N_SIM, Z_CRIT, NAVY, LIGHT)
 
 df = load_data()
@@ -34,9 +34,6 @@ sim_z = simulate_h0(n1, n0, t["pbar"])
 reject = np.mean(np.abs(sim_z) > Z_CRIT)
 line("Simulation under H0", f"{N_SIM:,} experiments, rejection rate = {reject:.4f}")
 line("", f"largest |z| = {np.abs(sim_z).max():.2f}  (observed z = {t['z']:.2f})")
-
-answer(f"Yes. z = {t['z']:.2f} > 1.96 and p < 0.0001, so we reject H0. None of the "
-       f"{N_SIM:,} simulated experiments under H0 came close to the observed z.")
 
 fig, ax = plt.subplots(figsize=(7, 3.2))
 ax.hist(sim_z, bins=np.linspace(-4.5, 8.5, 53), color=LIGHT, edgecolor="white",

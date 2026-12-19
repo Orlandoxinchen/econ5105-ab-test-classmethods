@@ -9,7 +9,7 @@ import pandas as pd
 from scipy import stats
 import matplotlib.pyplot as plt
 from common import (load_data, arm_counts, two_prop_z, unpooled_se, simulate_h0,
-                    simulated_power, power_deltas, header, line, answer, save,
+                    simulated_power, power_deltas, header, line, save,
                     SEED, ALPHA, Z_CRIT, DAYS, NAVY, LIGHT)
 
 df = load_data()
@@ -36,7 +36,7 @@ for r in res.itertuples():
     sig = "yes" if r.p_bonf < ALPHA else "no"
     print(f"  {r.level:<17}{r.diff * 100:>9.2f}{r.z:>7.2f}{r.p:>10.4f}{r.p_bonf:>14.4f}  {sig}")
 
-# Night block: 735 PSA users and 1 conversion, so check the z-test by simulation.
+# Night block: few PSA conversions, so check the z-test by simulation.
 # Same random stream as the paper: the Q2 and Q4 simulations come first.
 N1, X1, N0, X0 = arm_counts(df)
 np.random.seed(SEED)
@@ -47,15 +47,9 @@ pb = (night.x1 + night.x0) / (night.n1 + night.n0)
 with np.errstate(divide="ignore", invalid="ignore"):
     sim_z = simulate_h0(int(night.n1), int(night.n0), pb)
 print()
-line("Night block (1 PSA conversion)", f"z-test p = {night.p:.4f}")
+line(f"Night block ({int(night.x0)} PSA conversions)", f"z-test p = {night.p:.4f}")
 line("Simulation check under H0",
      f"P(|z| >= {night.z:.2f}) = {np.mean(np.abs(sim_z) >= abs(night.z)):.4f}")
-
-n_day = (res.iloc[:7].p_bonf < ALPHA).sum()
-n_blk = (res.iloc[7:].p_bonf < ALPHA).sum()
-answer(f"The lift is positive in every subgroup. After Bonferroni, {n_day} of 7 days "
-       f"(Mon-Wed) and {n_blk} of 4 time blocks are significant. Peak-exposure timing is "
-       f"recorded after assignment, so these differences are exploratory.")
 
 fig, ax = plt.subplots(figsize=(7, 4.2))
 ys = np.r_[np.arange(10, 3, -1), np.arange(3, -1, -1) - 0.5]

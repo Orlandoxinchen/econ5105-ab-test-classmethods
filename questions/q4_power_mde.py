@@ -7,7 +7,7 @@ n = (z_a/2 + z_b)^2 [p0 q0 + p1 q1] / delta^2, and simulated power as a check.
 import numpy as np
 import matplotlib.pyplot as plt
 from common import (load_data, arm_counts, two_prop_z, simulate_h0, simulated_power,
-                    power_deltas, power_formula, mde, header, line, answer, save,
+                    power_deltas, power_formula, mde, header, line, save,
                     SEED, N_SIM, Z_CRIT, Z_POWER, NAVY, GREY)
 
 df = load_data()
@@ -36,9 +36,6 @@ for d, s in zip(deltas, sims):
     print(f"  {d * 100:>16.2f}{power_formula(d, n1, n0, p0):>10.3f}{s:>11.3f}")
 print("  (simulation is a little lower: the test uses the pooled SE,")
 print("   which is larger than the unpooled SE with a 96/4 split)")
-
-answer(f"Yes. The design could detect lifts of {m*100:.2f} pp with 80% power; the "
-       f"observed {diff*100:.2f} pp is three times larger, so power is essentially 1.")
 
 grid = np.linspace(0, 0.009, 300)
 fig, ax = plt.subplots(figsize=(7, 3.4))

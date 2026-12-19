@@ -130,16 +130,6 @@ def line(label, value):
     print(f"  {label:<36}{value}")
 
 
-def _wrap(text, width):
-    words, rows, cur = text.split(), [], ""
-    for w in words:
-        if len(cur) + len(w) + 1 > width:
-            rows.append(cur); cur = w
-        else:
-            cur = f"{cur} {w}".strip()
-    return rows + [cur]
-
-
 def save(fig, name):
     """Save to questions/output/<name>.png, and show it when run inside a notebook."""
     path = OUT / f"{name}.png"
